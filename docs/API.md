@@ -9,6 +9,9 @@ All endpoints:
   clients on any origin may call them.
 - Are read-only or idempotent — no authentication is required. The simulation
   endpoint caps `numSimulations` at 5000 to bound cost.
+- Are rate limited: 60 requests per minute per client, of which 10 simulations,
+  and 20 simulations per minute for all clients together. Above a limit you get
+  `429` with a `Retry-After` header in seconds. `/api/v1/health` is not limited.
 
 Base path: `/api/v1`
 
@@ -69,7 +72,7 @@ Content-Type: application/json
 ```
 
 Supply either **number of units** or **BVO in m²** per function (or mix the two
-— one mode per function). The simulation runs **2500 Monte Carlo iterations by
+— one mode per function). The simulation runs **5000 Monte Carlo iterations by
 default**. Every other field has a sensible default.
 
 Minimal body (units):
@@ -90,7 +93,7 @@ All fields:
   "bvoPerUnit":            { "F1": 90 },                 // optional override for BVO→units conversion
   "clusterAssignments":    { "V1": 1, "V2": 1, "V3": 2 }, // optional, defaults to DEFAULT_CLUSTERS
   "clusterServiceLevels":  { "1": 0.95, "2": 0.95 },     // optional, defaults to 0.95 per cluster
-  "numSimulations":        2500,                          // optional, default 2500, max 5000
+  "numSimulations":        5000,                          // optional, default 5000, max 5000
   "vehicles":              [...],                         // optional override
   "functions":             [...],                         // optional override
   "distributions":         [...],                         // optional override
@@ -135,7 +138,7 @@ Response:
     "serviceLevelCurve": [ { "serviceLevel": 0.5, "space": 8.1 }, … ]
   },
   "meta": {
-    "numSimulations": 2500,
+    "numSimulations": 5000,
     "inputCounts":    { "F1": 362, "F10": 5 },
     "durationMs":     312
   }

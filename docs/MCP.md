@@ -90,6 +90,11 @@ JSON string is the same shape the REST API returns for `/api/v1/simulate`.
 - The server is stateless — every request is independent; no Mcp-Session-Id
   is required. Clients that send one will get it echoed back.
 - `numSimulations` is capped at 5000 to keep response times under a minute.
+- Rate limits are shared with the REST API: 60 requests per minute per client, of
+  which 10 simulations, and 20 simulations per minute for all clients together.
+  Above the simulation limit `run_simulation` returns a tool error with the wait
+  time; above the request limit the server returns HTTP `429`.
+- A JSON-RPC batch may contain at most 20 messages.
 - Resources and prompts are not implemented; every capability is exposed as
   a tool.
 

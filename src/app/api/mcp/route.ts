@@ -1,5 +1,6 @@
 import { MCP_TOOLS, MCP_TOOLS_BY_NAME } from '@/lib/api/mcp-tools';
 import { corsPreflight, corsRaw } from '@/lib/api/cors';
+import { clientKey, limitSimulation, MAX_MCP_BATCH } from '@/lib/api/rate-limit';
 
 /**
  * Model Context Protocol (MCP) endpoint — Streamable HTTP transport.
@@ -90,7 +91,7 @@ function failure(
   return { jsonrpc: '2.0', id, error: { code, message, ...(data !== undefined && { data }) } };
 }
 
-function handleRequest(req: JsonRpcRequest): JsonRpcResponse | null {
+function handleRequest(req: JsonRpcRequest, client: string): JsonRpcResponse | null {
   const id = req.id ?? null;
 
   // Notifications (no id) get no response.
@@ -137,6 +138,16 @@ function handleRequest(req: JsonRpcRequest): JsonRpcResponse | null {
         if (!tool) {
           return failure(id, ERROR_CODES.METHOD_NOT_FOUND, `Unknown tool: ${params.name}`);
         }
+        if (tool.name === 'run_simulation') {
+          const wait = limitSimulation(client);
+          if (wait > 0) {
+            // A tool error, not an HTTP 429, so the calling agent can read it and wait.
+            return success(id, {
+              content: [{ type: 'text', text: `Simulation limit reached. Try again in ${wait} seconds.` }],
+              isError: true,
+            });
+          }
+        }
         const args = (params.arguments ?? {}) as Record<string, unknown>;
         try {
           const out = tool.handler(args);
@@ -165,6 +176,7 @@ function handleRequest(req: JsonRpcRequest): JsonRpcResponse | null {
 }
 
 export async function POST(request: Request) {
+  const client = clientKey(request.headers);
   let body: unknown;
   try {
     body = await request.json();
@@ -183,6 +195,12 @@ export async function POST(request: Request) {
         { status: 400, headers: { 'Content-Type': 'application/json' } },
       );
     }
+    if (body.length > MAX_MCP_BATCH) {
+      return corsRaw(
+        JSON.stringify(failure(null, ERROR_CODES.INVALID_REQUEST, `Batch too large (max ${MAX_MCP_BATCH})`)),
+        { status: 400, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
     const responses: JsonRpcResponse[] = [];
     for (const item of body) {
       if (!isJsonRpcRequest(item)) {
@@ -190,7 +208,7 @@ export async function POST(request: Request) {
         responses.push(failure(id, ERROR_CODES.INVALID_REQUEST, 'Invalid JSON-RPC request'));
         continue;
       }
-      const res = handleRequest(item);
+      const res = handleRequest(item, client);
       if (res) responses.push(res);
     }
     // If every request was a notification, respond 202 with empty body per spec.
@@ -210,7 +228,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const response = handleRequest(body);
+  const response = handleRequest(body, client);
   if (!response) {
     // Notification — no body, 202 Accepted per spec.
     return corsRaw(null, { status: 202 });

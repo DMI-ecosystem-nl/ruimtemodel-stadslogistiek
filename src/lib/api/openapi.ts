@@ -1,3 +1,4 @@
+import { REQUEST_LIMITS, SIMULATIONS_PER_CLIENT, SIMULATIONS_TOTAL } from '@/lib/api/rate-limit';
 import { MAX_NUM_SIMULATIONS } from './validate';
 
 /**
@@ -35,6 +36,13 @@ export const openApiSpec = {
       '## No authentication',
       '',
       'The API is read-only or bounded (simulation capped at ' + MAX_NUM_SIMULATIONS + ' Monte Carlo iterations).',
+      '',
+      '## Rate limits',
+      '',
+      `Each client may send ${REQUEST_LIMITS.api} requests per minute, of which ${SIMULATIONS_PER_CLIENT} simulations.`,
+      `All clients together may run ${SIMULATIONS_TOTAL} simulations per minute.`,
+      'Above a limit the API returns `429` with a `Retry-After` header in seconds.',
+      '',
       'CORS is permissive so browser clients from any origin may call it.',
       '',
       'For AI agents, an [MCP server](https://modelcontextprotocol.io/) is also available at `/api/mcp`.',
@@ -313,12 +321,20 @@ export const openApiSpec = {
             },
           },
           '400': { $ref: '#/components/responses/BadRequest' },
+          '429': { $ref: '#/components/responses/TooManyRequests' },
         },
       },
     },
   },
   components: {
     responses: {
+      TooManyRequests: {
+        description: 'Rate limit exceeded. Wait the number of seconds in `Retry-After`.',
+        headers: { 'Retry-After': { schema: { type: 'integer' } } },
+        content: {
+          'application/json': { schema: { $ref: '#/components/schemas/Error' } },
+        },
+      },
       BadRequest: {
         description: 'Invalid request.',
         content: {
@@ -423,7 +439,7 @@ export const openApiSpec = {
           intervalMinutes: { type: 'integer', example: 10 },
           minutesPerHour: { type: 'integer', example: 60 },
           hoursPerDay: { type: 'integer', example: 24 },
-          numSimulations: { type: 'integer', example: 2500 },
+          numSimulations: { type: 'integer', example: 5000 },
         },
       },
       ModelCatalog: {
@@ -507,7 +523,7 @@ export const openApiSpec = {
           },
           numSimulations: {
             type: 'integer',
-            description: 'Optional. Number of Monte Carlo iterations. Default 2500.',
+            description: 'Optional. Number of Monte Carlo iterations. Default 5000.',
             minimum: 1,
             maximum: MAX_NUM_SIMULATIONS,
           },
@@ -680,7 +696,7 @@ export const openApiSpec = {
         properties: {
           numSimulations: {
             type: 'integer',
-            description: 'Number of Monte Carlo iterations actually run (default 2500).',
+            description: 'Number of Monte Carlo iterations actually run (default 5000).',
           },
           inputCounts: {
             type: 'object',
