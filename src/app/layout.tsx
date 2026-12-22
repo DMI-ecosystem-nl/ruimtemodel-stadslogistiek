@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Sans, IBM_Plex_Sans_Condensed, IBM_Plex_Mono } from "next/font/google";
 import Script from "next/script";
+import { Providers } from "@/lib/providers";
 import "./globals.css";
 
 const ibmPlexSans = IBM_Plex_Sans({
@@ -37,7 +38,7 @@ export default function RootLayout({
         className={`${ibmPlexSans.variable} ${ibmPlexSansCondensed.variable} ${ibmPlexMono.variable} antialiased`}
         style={{ fontFamily: 'var(--font-ibm-plex-sans), sans-serif' }}
       >
-        {children}
+        <Providers>{children}</Providers>
         {/* Simple Analytics: privacy-first, no cookies. Visits count under the page's hostname, as added in the dashboard. */}
         <Script src="https://scripts.simpleanalyticscdn.com/latest.js" strategy="afterInteractive" />
         <noscript>

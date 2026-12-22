@@ -100,8 +100,18 @@ export const PARTNER_LOGOS: PartnerLogo[] = PARTNER_SECTIONS.flatMap((s) => s.lo
 export const CONTACT = {
   label: 'Contact',
   lines: [
-    'Rebel: Laura.Tavernier@rebelgroup.com',
+    'Rebel (Laura Tavernier): info@Rebelgroup.com',
     'DMI (Robbert Janssen): dmiteam@minienw.nl',
+  ],
+};
+
+export const INTEGRATIONS = {
+  label: 'Integraties',
+  intro:
+    'Externe systemen kunnen het model aanroepen via een REST API of via het Model Context Protocol (voor AI-agents).',
+  links: [
+    { label: 'API-referentie (ReDoc)', href: '/api-docs' },
+    { label: 'MCP instellen', href: '/mcp-connect' },
   ],
 };
 

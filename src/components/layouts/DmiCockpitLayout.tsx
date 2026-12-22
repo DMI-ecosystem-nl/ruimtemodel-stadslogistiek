@@ -8,7 +8,11 @@ import {
   ChevronUp,
   Play,
   Info,
+  Map as MapIcon,
 } from 'lucide-react';
+import dynamic from 'next/dynamic';
+const BagPanel = dynamic(() => import('@/components/bag/BagPanel'), { ssr: false });
+const BagOsmDetails = dynamic(() => import('@/components/bag/BagOsmDetails'), { ssr: false });
 import {
   Tooltip,
   TooltipContent,
@@ -18,7 +22,7 @@ import {
 import { Slider } from '@/components/ui/slider';
 import { VEHICLES, FUNCTIONS, LOADING_BAY_WIDTH_M } from '@/lib/model-data';
 import type { SimulationState, LayoutType } from '@/lib/use-simulation-state';
-import { COVER, HANDLEIDING_SECTIONS, PARTNER_SECTIONS, CONTACT, CASUS_GERARD_DOUSTRAAT, renderBold } from '@/lib/content';
+import { COVER, HANDLEIDING_SECTIONS, PARTNER_SECTIONS, CONTACT, INTEGRATIONS, CASUS_GERARD_DOUSTRAAT, renderBold } from '@/lib/content';
 import { HandleidingDiagram } from '@/components/HandleidingDiagrams';
 import { HandleidingTableRenderer } from '@/components/HandleidingTable';
 import FeedbackButton from '@/components/FeedbackButton';
@@ -178,7 +182,7 @@ function EmptyState({ message }: { message: string }) {
 // Main Layout Component
 // ---------------------------------------------------------------------------
 
-type DmiNavMode = 'cockpit' | 'cover' | 'handleiding' | 'parameters';
+type DmiNavMode = 'cockpit' | 'cover' | 'handleiding' | 'parameters' | 'bag';
 type HandleidingSubTab = 'handleiding' | 'casus';
 
 export default function DmiCockpitLayout({
@@ -344,7 +348,7 @@ export default function DmiCockpitLayout({
                     margin: '4px 0 0 0',
                   }}
                 >
-                  {navMode === 'cockpit' ? 'Spreadsheet' : navMode === 'cover' ? 'Cover' : navMode === 'parameters' ? 'Parameters' : 'Handleiding'}
+                  {navMode === 'cockpit' ? 'Spreadsheet' : navMode === 'cover' ? 'Cover' : navMode === 'parameters' ? 'Parameters' : navMode === 'bag' ? 'BAG-gebied' : 'Handleiding'}
                 </p>
               </div>
               {isMobile && (
@@ -360,7 +364,7 @@ export default function DmiCockpitLayout({
             </div>
             {/* Nav buttons */}
             <div data-tutorial="nav-tabs" style={{ display: 'flex', gap: '4px', overflowX: 'auto', WebkitOverflowScrolling: 'touch', width: isMobile ? '100%' : 'auto' }}>
-              {(['cover', 'handleiding', 'cockpit', 'parameters'] as DmiNavMode[]).map((mode) => (
+              {(['cover', 'handleiding', 'cockpit', 'bag', 'parameters'] as DmiNavMode[]).map((mode) => (
                 <button
                   key={mode}
                   onClick={() => setNavMode(mode)}
@@ -380,7 +384,7 @@ export default function DmiCockpitLayout({
                     flexShrink: 0,
                   }}
                 >
-                  {mode === 'cockpit' ? 'Spreadsheet' : mode}
+                  {mode === 'cockpit' ? 'Spreadsheet' : mode === 'bag' ? 'BAG-gebied' : mode}
                 </button>
               ))}
             </div>
@@ -527,6 +531,46 @@ export default function DmiCockpitLayout({
                     {line}
                   </p>
                 ))}
+              </div>
+
+              {/* Integrations */}
+              <div style={{ borderTop: `1px solid ${DMI.blueTint2}`, paddingTop: '20px', marginTop: '16px' }}>
+                <p style={{ ...labelMono, marginBottom: '4px' }}>{INTEGRATIONS.label}</p>
+                <p style={{ ...bodyText, fontSize: '0.75rem', color: DMI.darkGray, margin: '0 0 10px', lineHeight: 1.6 }}>
+                  {INTEGRATIONS.intro}
+                </p>
+                <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '8px' }}>
+                  {INTEGRATIONS.links.map((link) => (
+                    <a
+                      key={link.href}
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{
+                        ...bodyText,
+                        fontSize: '0.75rem',
+                        color: DMI.darkBlue,
+                        textDecoration: 'none',
+                        padding: '4px 12px',
+                        borderRadius: '999px',
+                        border: `1px solid ${DMI.blueTint2}`,
+                        backgroundColor: DMI.white,
+                        transition: 'background-color 0.15s ease, border-color 0.15s ease',
+                        WebkitTapHighlightColor: DMI.blueTint3,
+                      }}
+                      onMouseEnter={(e) => {
+                        e.currentTarget.style.backgroundColor = DMI.blueTint3;
+                        e.currentTarget.style.borderColor = DMI.mediumBlue;
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.backgroundColor = DMI.white;
+                        e.currentTarget.style.borderColor = DMI.blueTint2;
+                      }}
+                    >
+                      {link.label}
+                    </a>
+                  ))}
+                </div>
               </div>
 
               {/* Layout toggle */}
@@ -814,6 +858,28 @@ export default function DmiCockpitLayout({
         )}
 
         {/* ================================================================
+            BAG-GEBIED VIEW
+        ================================================================ */}
+        {navMode === 'bag' && (
+          <div style={{ padding: isMobile ? '16px' : '24px', maxWidth: '1400px', margin: '0 auto' }}>
+            <div style={{ marginBottom: 12 }}>
+              <h2 style={{ ...heading, fontSize: isMobile ? '1.1rem' : '1.3rem', margin: 0 }}>
+                BAG-gebied inladen
+              </h2>
+              <p style={{ ...bodyText, fontSize: 12, color: DMI.darkGray, margin: '4px 0 0', maxWidth: 760 }}>
+                Zoek een straat of teken een gebied. Klik BAG ophalen om de verblijfsobjecten uit PDOK BAG te tellen
+                en over te nemen in de spreadsheet.
+              </p>
+            </div>
+            <BagPanel
+              panelHeight="calc(100vh - 220px)"
+              onApplied={() => setNavMode('cockpit')}
+            />
+            <BagOsmDetails />
+          </div>
+        )}
+
+        {/* ================================================================
             PARAMETERS VIEW
         ================================================================ */}
         {navMode === 'parameters' && (
@@ -935,6 +1001,18 @@ export default function DmiCockpitLayout({
             <div data-tutorial="function-inputs">
             <Panel title="Inventarisatie Functies">
               <div style={{ display: 'flex', gap: '6px', marginBottom: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
+                <button
+                  onClick={() => setNavMode('bag')}
+                  style={{
+                    display: 'flex', alignItems: 'center', gap: '4px',
+                    padding: '4px 10px', borderRadius: '4px', border: `1px solid ${DMI.darkBlue}`,
+                    backgroundColor: DMI.darkBlue, color: DMI.white,
+                    fontFamily: 'var(--font-ibm-plex-sans), sans-serif',
+                    fontWeight: 500, fontSize: '0.65rem', cursor: 'pointer',
+                  }}
+                >
+                  <MapIcon size={11} /> BAG-gebied
+                </button>
                 <button
                   data-tutorial="preset-gerard"
                   onClick={state.resetToGerardDoustraat}
