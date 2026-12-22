@@ -68,7 +68,7 @@ export interface SimulationInput {
   clusterAssignments: Record<string, number>;
   /** Service level per cluster, e.g. { 1: 0.95, 2: 0.95, 3: 0.95 } */
   clusterServiceLevels: Record<number, number>;
-  /** Number of Monte Carlo iterations (default 1000) */
+  /** Number of Monte Carlo iterations (default SIM_PARAMS.numSimulations) */
   numSimulations?: number;
 
   // --- Advanced overrides ---

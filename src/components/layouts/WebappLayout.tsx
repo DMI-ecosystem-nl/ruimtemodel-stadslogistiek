@@ -2,14 +2,13 @@
 import { useState, useMemo, useRef, useEffect } from 'react';
 import Image from 'next/image';
 import type { SimulationState, LayoutType } from '@/lib/use-simulation-state';
-import { VEHICLES, FUNCTIONS, LOADING_BAY_WIDTH_M } from '@/lib/model-data';
+import { VEHICLES, FUNCTIONS, LOADING_BAY_WIDTH_M, SIM_PARAMS } from '@/lib/model-data';
 import { DMI, PERIOD_COLORS, FUNCTION_COLORS, CLUSTER_COLORS, SERVICE_LEVEL_OPTIONS, MAX_CLUSTERS, heading, bodyText, labelMono } from '@/lib/dmi-theme';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, Cell, PieChart, Pie, LineChart, Line } from 'recharts';
 import { Loader2, Play, LayoutDashboard, ClipboardList, Network, BarChart3, ChevronDown, ChevronUp, Info, BookOpen, MapPin, RotateCcw, Settings, FileDown, FileText, Printer, Map } from 'lucide-react';
 import dynamic from 'next/dynamic';
 const BagPanel = dynamic(() => import('@/components/bag/BagPanel'), { ssr: false });
 const BagOsmDetails = dynamic(() => import('@/components/bag/BagOsmDetails'), { ssr: false });
-import { Slider } from '@/components/ui/slider';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import FeedbackButton from '@/components/FeedbackButton';
 import { useIsMobile } from '@/lib/useIsMobile';
@@ -98,7 +97,6 @@ export default function WebappLayout({
 }) {
   const [activeTab, setActiveTab] = useState<WebappTab>('cover');
   const [handleidingSubTab, setHandleidingSubTab] = useState<HandleidingSubTab>('handleiding');
-  const [extendedSim, setExtendedSim] = useState(false);
   const [paramView, setParamView] = useState<'algemeen' | string>('algemeen');
   const [runMenuOpen, setRunMenuOpen] = useState(false);
   const { isMobile, isCompact } = useIsMobile();
@@ -139,7 +137,7 @@ export default function WebappLayout({
     clusterAssignments: state.clusterAssignments,
     clusterServiceLevels: state.clusterServiceLevels,
     clusterNames: state.clusterNames,
-    numSimulations: state.numSimulations,
+    numSimulations: SIM_PARAMS.numSimulations,
     results: state.results,
     allFunctions: state.allFunctions,
     allVehicles: state.allVehicles,
@@ -1625,58 +1623,10 @@ export default function WebappLayout({
                 </div>
               </div>
 
-              {/* Simulation parameters + run button */}
+              {/* Run button */}
               <div data-tutorial="run-simulation">
-              <WCard title="Simulatie Instellingen">
+              <WCard title="Simulatie Uitvoeren">
                 <div style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', alignItems: isMobile ? 'stretch' : 'center', gap: isMobile ? '16px' : '32px', flexWrap: 'wrap' }}>
-                  <div style={{ flex: 1, minWidth: isMobile ? '0' : '300px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                      <span style={{ ...labelMono }}>Aantal Simulaties</span>
-                      <span
-                        style={{
-                          fontFamily: 'var(--font-ibm-plex-mono), monospace',
-                          fontWeight: 700,
-                          color: DMI.darkBlue,
-                          fontSize: '0.9rem',
-                        }}
-                      >
-                        {state.numSimulations.toLocaleString('nl-NL')}
-                      </span>
-                    </div>
-                    <Slider
-                      min={100}
-                      max={extendedSim ? 50000 : 5000}
-                      step={extendedSim ? 500 : 100}
-                      value={[state.numSimulations]}
-                      onValueChange={([val]) => state.setNumSimulations(val)}
-                      style={{ width: '100%' }}
-                    />
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '4px' }}>
-                      <span style={{ ...bodyText, fontSize: '0.7rem', color: DMI.darkGray }}>100</span>
-                      <label
-                        style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', userSelect: 'none' }}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={extendedSim}
-                          onChange={(e) => {
-                            setExtendedSim(e.target.checked);
-                            if (!e.target.checked && state.numSimulations > 5000) {
-                              state.setNumSimulations(5000);
-                            }
-                          }}
-                          style={{ accentColor: DMI.darkBlue }}
-                        />
-                        <span style={{ ...bodyText, fontSize: '0.7rem', color: DMI.darkGray }}>
-                          Uitgebreid (max 50.000)
-                        </span>
-                      </label>
-                      <span style={{ ...bodyText, fontSize: '0.7rem', color: DMI.darkGray }}>
-                        {extendedSim ? '50.000' : '5.000'}
-                      </span>
-                    </div>
-                  </div>
-
                   <button
                     onClick={() => {
                       state.handleRun();
@@ -1797,9 +1747,6 @@ export default function WebappLayout({
                     <h1 style={{ ...heading, fontSize: '1.5rem', marginBottom: '8px' }}>
                       Simulatieresultaten
                     </h1>
-                    <p style={{ ...bodyText, fontSize: '0.9rem' }}>
-                      Resultaten op basis van {state.numSimulations} Monte Carlo simulaties.
-                    </p>
                   </div>
 
                   {/* KPI summary row */}

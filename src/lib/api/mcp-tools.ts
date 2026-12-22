@@ -67,7 +67,7 @@ const simulationInputSchema = {
     },
     numSimulations: {
       type: 'integer',
-      description: 'Optional. Number of Monte Carlo iterations (default 2500, max 5000).',
+      description: 'Optional. Number of Monte Carlo iterations (default 5000, max 5000).',
       minimum: 1,
       maximum: 5000,
     },
@@ -145,7 +145,7 @@ export const MCP_TOOLS: McpTool[] = [
   {
     name: 'run_simulation',
     description:
-      'Run the Monte Carlo simulation for urban logistics loading/unloading space. Supply counts of each function type (functionCounts) and/or BVO in m² (functionBvoM2); 2500 iterations by default. Returns a labeled summary (total length in meters, total area in m²) plus the full SimulationResult.',
+      'Run the Monte Carlo simulation for urban logistics loading/unloading space. Supply counts of each function type (functionCounts) and/or BVO in m² (functionBvoM2); 5000 iterations by default. Returns a labeled summary (total length in meters, total area in m²) plus the full SimulationResult.',
     inputSchema: simulationInputSchema,
     handler: (args) => {
       let parsed;

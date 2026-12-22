@@ -19,8 +19,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from '@/components/ui/tooltip';
-import { Slider } from '@/components/ui/slider';
-import { VEHICLES, FUNCTIONS, LOADING_BAY_WIDTH_M } from '@/lib/model-data';
+import { VEHICLES, FUNCTIONS, LOADING_BAY_WIDTH_M, SIM_PARAMS } from '@/lib/model-data';
 import type { SimulationState, LayoutType } from '@/lib/use-simulation-state';
 import { COVER, HANDLEIDING_SECTIONS, PARTNER_SECTIONS, CONTACT, INTEGRATIONS, CASUS_GERARD_DOUSTRAAT, renderBold } from '@/lib/content';
 import { HandleidingDiagram } from '@/components/HandleidingDiagrams';
@@ -198,7 +197,6 @@ export default function DmiCockpitLayout({
 }) {
   const [navMode, setNavMode] = useState<DmiNavMode>('cover');
   const [handleidingSubTab, setHandleidingSubTab] = useState<HandleidingSubTab>('handleiding');
-  const [extendedSim, setExtendedSim] = useState(false);
   const [paramView, setParamView] = useState<'algemeen' | string>('algemeen');
   const { isMobile, isCompact } = useIsMobile();
 
@@ -400,7 +398,7 @@ export default function DmiCockpitLayout({
                     clusterAssignments: state.clusterAssignments,
                     clusterServiceLevels: state.clusterServiceLevels,
                     clusterNames: state.clusterNames,
-                    numSimulations: state.numSimulations,
+                    numSimulations: SIM_PARAMS.numSimulations,
                     results: state.results,
                     allFunctions: state.allFunctions,
                     allVehicles: state.allVehicles,
@@ -1609,34 +1607,8 @@ export default function DmiCockpitLayout({
                 </div>
               </div>
 
-              {/* Simulation count + Run button */}
-              <div data-tutorial="run-simulation" style={{ marginTop: '14px', display: 'flex', flexDirection: isMobile ? 'column' : 'row', alignItems: isMobile ? 'stretch' : 'flex-end', gap: isMobile ? '12px' : '16px' }}>
-                <div style={{ flex: 1 }}>
-                  <p style={{ ...labelMono, marginBottom: '6px' }}>Simulaties: {state.numSimulations.toLocaleString('nl-NL')}</p>
-                  <Slider
-                    min={100}
-                    max={extendedSim ? 50000 : 5000}
-                    step={extendedSim ? 500 : 100}
-                    value={[state.numSimulations]}
-                    onValueChange={(vals) => state.setNumSimulations(vals[0])}
-                  />
-                  <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '4px' }}>
-                    <label style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', userSelect: 'none' }}>
-                      <input
-                        type="checkbox"
-                        checked={extendedSim}
-                        onChange={(e) => {
-                          setExtendedSim(e.target.checked);
-                          if (!e.target.checked && state.numSimulations > 5000) {
-                            state.setNumSimulations(5000);
-                          }
-                        }}
-                        style={{ accentColor: DMI.darkBlue }}
-                      />
-                      <span style={{ ...labelMono, fontSize: '0.65rem' }}>Uitgebreid (max 50.000)</span>
-                    </label>
-                  </div>
-                </div>
+              {/* Run button */}
+              <div data-tutorial="run-simulation" style={{ marginTop: '14px', display: 'flex', flexDirection: isMobile ? 'column' : 'row', justifyContent: 'flex-end' }}>
                 <button
                   onClick={state.handleRun}
                   disabled={state.isRunning}

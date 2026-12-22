@@ -39,7 +39,6 @@ export interface SimulationState {
   bvoPerUnit: Record<string, number>;
   clusterAssignments: Record<string, number>;
   clusterServiceLevels: Record<number, number>;
-  numSimulations: number;
 
   // State
   isRunning: boolean;
@@ -77,7 +76,6 @@ export interface SimulationState {
   handleClusterNameChange: (clusterId: number, name: string) => void;
   handleRun: () => void;
   toggleCluster: (clusterId: number) => void;
-  setNumSimulations: (n: number) => void;
   resetToBlank: () => void;
   resetToGerardDoustraat: () => void;
 
@@ -128,7 +126,6 @@ export function useSimulationState(): SimulationState {
   const [clusterServiceLevels, setClusterServiceLevels] = useState<Record<number, number>>(
     () => ({ ...DEFAULT_CLUSTER_SERVICE_LEVELS })
   );
-  const [numSimulations, setNumSimulations] = useState(SIM_PARAMS.numSimulations);
   const [isRunning, setIsRunning] = useState(false);
   const [results, setResults] = useState<SimulationResult | null>(null);
   const [simulationError, setSimulationError] = useState<string | null>(null);
@@ -400,7 +397,7 @@ export function useSimulationState(): SimulationState {
       functionCounts,
       clusterAssignments,
       clusterServiceLevels,
-      numSimulations,
+      numSimulations: SIM_PARAMS.numSimulations,
       vehicles: allVehicles,
       functions: allFunctions,
       distributions: allDistributions,
@@ -409,7 +406,7 @@ export function useSimulationState(): SimulationState {
       deliveryProfiles,
       intervalMinutes,
     });
-  }, [functionCounts, clusterAssignments, clusterServiceLevels, numSimulations, allVehicles, allFunctions, allDistributions, vehicleLengths, deliveryDays, deliveryProfiles, intervalMinutes]);
+  }, [functionCounts, clusterAssignments, clusterServiceLevels, allVehicles, allFunctions, allDistributions, vehicleLengths, deliveryDays, deliveryProfiles, intervalMinutes]);
 
   const toggleCluster = useCallback((clusterId: number) => {
     setExpandedClusters((prev) => ({
@@ -582,7 +579,6 @@ export function useSimulationState(): SimulationState {
     bvoPerUnit,
     clusterAssignments,
     clusterServiceLevels,
-    numSimulations,
     isRunning,
     results,
     simulationError,
@@ -612,7 +608,6 @@ export function useSimulationState(): SimulationState {
     handleClusterNameChange,
     handleRun,
     toggleCluster,
-    setNumSimulations,
     resetToBlank,
     resetToGerardDoustraat,
     handleVehicleLengthChange,

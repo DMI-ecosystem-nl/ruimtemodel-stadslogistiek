@@ -79,7 +79,7 @@ export const TUTORIAL_STEPS: TutorialStep[] = [
     navigateTo: { webapp: 'clustering', dmi: 'cockpit' },
     title: 'Simulatie Uitvoeren',
     description:
-      'Klik op "Run Simulaties" om de Monte Carlo simulatie te starten. De slider bepaalt het aantal simulaties — meer simulaties geven nauwkeurigere resultaten maar duren langer.',
+      'Klik op "Run Simulaties" om de benodigde laad- en losruimte te berekenen.',
     placement: 'top',
   },
   {
