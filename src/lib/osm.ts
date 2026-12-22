@@ -9,8 +9,13 @@ export interface OsmPoi {
 }
 
 const OVERPASS_URL = 'https://overpass-api.de/api/interpreter';
-/** Overpass can queue requests for a long time; BAG results must not wait for it. */
-const OVERPASS_TIMEOUT_MS = 10_000;
+/**
+ * Overpass often queues or refuses requests. Keep trying, but stay under a minute
+ * in total: proxies commonly cut requests off at 60 seconds.
+ */
+const OVERPASS_BUDGET_MS = 52_000;
+const OVERPASS_RETRY_DELAY_MS = 5_000;
+const OVERPASS_BUSY = new Set([429, 502, 503, 504]);
 const HORECA_AMENITIES = ['restaurant', 'cafe', 'bar', 'fast_food', 'pub', 'biergarten'];
 
 export async function fetchOsmPois(bbox: [number, number, number, number]): Promise<OsmPoi[]> {
@@ -18,7 +23,7 @@ export async function fetchOsmPois(bbox: [number, number, number, number]): Prom
   const ovBbox = `${minY},${minX},${maxY},${maxX}`;
   const amenityRegex = HORECA_AMENITIES.join('|');
   const query = `
-[out:json][timeout:10];
+[out:json][timeout:25];
 (
   node["shop"](${ovBbox});
   node["amenity"~"^(${amenityRegex})$"](${ovBbox});
@@ -27,7 +32,8 @@ export async function fetchOsmPois(bbox: [number, number, number, number]): Prom
 );
 out tags center;`;
 
-  const resp = await fetch(OVERPASS_URL, {
+  const deadline = AbortSignal.timeout(OVERPASS_BUDGET_MS);
+  const request = () => fetch(OVERPASS_URL, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/x-www-form-urlencoded',
@@ -35,8 +41,15 @@ out tags center;`;
       Accept: 'application/json',
     },
     body: 'data=' + encodeURIComponent(query),
-    signal: AbortSignal.timeout(OVERPASS_TIMEOUT_MS),
+    signal: deadline,
   });
+
+  let resp = await request();
+  while (OVERPASS_BUSY.has(resp.status)) {
+    await resp.body?.cancel();
+    await new Promise((resolve) => setTimeout(resolve, OVERPASS_RETRY_DELAY_MS));
+    resp = await request(); // rejects once the deadline has passed
+  }
   if (!resp.ok) throw new Error(`Overpass returned ${resp.status}`);
 
   const data = (await resp.json()) as {

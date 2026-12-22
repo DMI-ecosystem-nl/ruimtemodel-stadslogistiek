@@ -23,6 +23,9 @@ export default function BagResultPanel({ result, isQuerying, error, onApply, onR
       <Empty>
         <Loader2 size={18} className="animate-spin" />
         <span>BAG wordt opgehaald…</span>
+        <span style={{ ...bodyText, fontSize: 12, maxWidth: 260, textAlign: 'center' }}>
+          Dit kan tot een minuut duren, omdat OpenStreetMap vaak traag reageert.
+        </span>
       </Empty>
     );
   }
