@@ -63,6 +63,12 @@ export default function BagResultPanel({ result, isQuerying, error, onApply, onR
           Gebied te groot — resultaten afgekapt. Maak het gebied kleiner.
         </Banner>
       )}
+      {result.osmUnavailable && (result.buckets.winkelfunctie || result.buckets.bijeenkomstfunctie) && (
+        <Banner tone="warn" icon={<AlertTriangle size={14} style={{ flexShrink: 0 }} />}>
+          OpenStreetMap reageert niet. Alle winkels tellen nu als Retail Winkels (Onafh.) en alle
+          bijeenkomstfuncties als Restaurant (Basis). Klik opnieuw op BAG ophalen om het nog eens te proberen.
+        </Banner>
+      )}
       {result.multiUseCount > 0 && (
         <Banner tone="info">
           {result.multiUseCount} panden met meerdere gebruiksdoelen — eerste geteld.

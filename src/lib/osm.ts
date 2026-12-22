@@ -9,6 +9,8 @@ export interface OsmPoi {
 }
 
 const OVERPASS_URL = 'https://overpass-api.de/api/interpreter';
+/** Overpass can queue requests for a long time; BAG results must not wait for it. */
+const OVERPASS_TIMEOUT_MS = 10_000;
 const HORECA_AMENITIES = ['restaurant', 'cafe', 'bar', 'fast_food', 'pub', 'biergarten'];
 
 export async function fetchOsmPois(bbox: [number, number, number, number]): Promise<OsmPoi[]> {
@@ -16,7 +18,7 @@ export async function fetchOsmPois(bbox: [number, number, number, number]): Prom
   const ovBbox = `${minY},${minX},${maxY},${maxX}`;
   const amenityRegex = HORECA_AMENITIES.join('|');
   const query = `
-[out:json][timeout:25];
+[out:json][timeout:10];
 (
   node["shop"](${ovBbox});
   node["amenity"~"^(${amenityRegex})$"](${ovBbox});
@@ -33,6 +35,7 @@ out tags center;`;
       Accept: 'application/json',
     },
     body: 'data=' + encodeURIComponent(query),
+    signal: AbortSignal.timeout(OVERPASS_TIMEOUT_MS),
   });
   if (!resp.ok) throw new Error(`Overpass returned ${resp.status}`);
 

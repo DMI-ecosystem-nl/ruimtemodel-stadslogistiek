@@ -57,6 +57,8 @@ export interface BagQueryResult {
   queriedAt: string;
   truncated: boolean;
   multiUseCount: number;
+  /** True when OpenStreetMap did not answer, so shops and horeca got their default function. */
+  osmUnavailable: boolean;
 }
 
 export interface BagMappingEntry {

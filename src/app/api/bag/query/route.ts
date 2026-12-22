@@ -134,8 +134,10 @@ export async function POST(req: Request) {
   }
 
   // Fire-and-forget OSM fetch in parallel; we'll await later.
+  let osmUnavailable = false;
   const osmPromise = fetchOsmPois([minX, minY, maxX, maxY]).catch((err) => {
     console.error('[bag/query] OSM fetch failed:', (err as Error).message);
+    osmUnavailable = true;
     return [];
   });
 
@@ -217,6 +219,7 @@ export async function POST(req: Request) {
     queriedAt: new Date().toISOString(),
     truncated,
     multiUseCount,
+    osmUnavailable,
   };
 
   return NextResponse.json(result);
